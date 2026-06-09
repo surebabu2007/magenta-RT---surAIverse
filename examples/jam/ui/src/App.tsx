@@ -18,6 +18,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { PianoKeyboard } from './PianoKeyboard';
 import { JamSlider } from './JamSlider';
 import { JamSliderElastic } from './JamSliderElastic';
+import { SurAIverseTitle } from './SurAIverseTitle';
 import { MagentaDropdown, MidiSelector, ModelSelector, ResourceOnboardingModal, PROMPT_SUGGESTIONS, INSTRUMENT_SUGGESTIONS, AudioMeter, TimingIndicator, SettingsPanel, GREY_900, ALL_COLORS, DEFAULT_TEMPERATURE, DEFAULT_TOPK, DEFAULT_CFG_NOTES, DEFAULT_CFG_MUSICCOCA, DEFAULT_CFG_DRUMS, DEFAULT_UNMASK_WIDTH, DEFAULT_BUFFER_SIZE, DEFAULT_VOLUME } from '@magenta-rt/common';
 import {
   IconButton,
@@ -741,11 +742,13 @@ function App() {
           transition: 'background-color 0.3s ease',
           display: 'flex',
           flexDirection: 'column',
-          padding: '18px 24px',
+          padding: '14px 24px 18px',
           boxSizing: 'border-box',
           minHeight: 0,
         }}
       >
+        <SurAIverseTitle accentColor={activeColor} />
+
         {/* ── 3-column layout: Left controls | Prompt | Right controls ── */}
         <div style={{
           display: 'flex',

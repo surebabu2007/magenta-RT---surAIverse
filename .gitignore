@@ -1,5 +1,6 @@
 # cache/junk
 *.pyc
+__pycache__/
 .DS_Store
 
 # dev
@@ -15,6 +16,10 @@ dist/
 docs/_build/
 outputs/
 
+# build logs
+*.log
+build_*.log
+
 # agentic
 AGENTS.md
 .gemini/
@@ -23,3 +28,9 @@ AGENTS.md
 .idea
 .vscode/*.json
 *.code-workspace
+
+# generated app bundles (large binaries; ship via GitHub Releases)
+*.app/
+*.dmg
+*.pkg
+*.zip

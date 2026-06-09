@@ -83,6 +83,21 @@ string(REPLACE
   MLX_CONTENT
   "${MLX_CONTENT}"
 )
+string(REPLACE
+  "HDRS=\$( \$CCC -I\"\$SRC_DIR\" -I\"\$JIT_INCLUDES\" -DMLX_METAL_JIT -E -P -CC -C -H \"\$INPUT_FILE\" \$CFLAGS -w 2>&1 1>/dev/null )"
+  "if ! xcrun --find metal >/dev/null 2>&1; then
+  echo \"Error: Metal compiler not found. Install Xcode Metal Toolchain or run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer\" >&2
+  exit 1
+fi
+HDRS=\$( \$CCC -I\"\$SRC_DIR\" -I\"\$JIT_INCLUDES\" -DMLX_METAL_JIT -E -P -CC -C -H \"\$INPUT_FILE\" \$CFLAGS -w 2>&1 1>/dev/null )
+if echo \"\$HDRS\" | grep -q \"unable to find utility\"; then
+  echo \"Error: Metal compiler failed while generating JIT preamble for \${SRC_FILE}\" >&2
+  echo \"\$HDRS\" >&2
+  exit 1
+fi"
+  MLX_CONTENT
+  "${MLX_CONTENT}"
+)
 file(WRITE "${mlx_SOURCE_DIR}/mlx/backend/metal/make_compiled_preamble.sh" "${MLX_CONTENT}")
 
 # ─── TFLite and SentencePiece ─────────────────────────────────────────────────

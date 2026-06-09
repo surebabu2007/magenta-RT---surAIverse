@@ -1,0 +1,142 @@
+name: Build & Release Jam App
+
+# Trigger: push a version tag like v1.0.0
+on:
+  push:
+    tags:
+      - 'v*'
+  # Also allow manual trigger from GitHub UI
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: Build MRT2 - Jam (Apple Silicon)
+    runs-on: macos-15   # macOS 15 with Apple Silicon runner
+
+    steps:
+      # ── Checkout ────────────────────────────────────────────────────────────
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # ── Xcode ───────────────────────────────────────────────────────────────
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Download Metal Toolchain (if needed)
+        run: |
+          if ! xcrun --find metal &>/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+
+      # ── Node ────────────────────────────────────────────────────────────────
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # ── Python + magenta-rt ─────────────────────────────────────────────────
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Create venv + install magenta-rt[mlx]
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install "magenta-rt[mlx]" --python .venv/bin/python
+
+      # ── CMake ───────────────────────────────────────────────────────────────
+      - name: Install cmake (python)
+        run: uv pip install "cmake<3.28" --python .venv/bin/python
+
+      # ── NPM deps ────────────────────────────────────────────────────────────
+      - name: Install UI dependencies
+        run: npm install
+        working-directory: examples
+
+      # ── Build ───────────────────────────────────────────────────────────────
+      - name: Configure CMake
+        run: cmake . -B build
+        env:
+          DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+
+      - name: Build & deploy Jam app
+        run: cmake --build build --target deploy_mrt2_jam -j$(sysctl -n hw.ncpu)
+        env:
+          DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+
+      # ── Package ─────────────────────────────────────────────────────────────
+      - name: Zip the app
+        run: |
+          cd ~/Applications
+          zip -r --symlinks "MRT2-Jam-macOS-arm64.zip" "MRT2 - Jam.app"
+          mv "MRT2-Jam-macOS-arm64.zip" "$GITHUB_WORKSPACE/"
+
+      # ── Get tag / generate release notes ────────────────────────────────────
+      - name: Get version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME:-dev}" >> $GITHUB_OUTPUT
+
+      # ── Upload to GitHub Release ────────────────────────────────────────────
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "surAIverse ${{ steps.version.outputs.VERSION }}"
+          tag_name: ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## surAIverse — Magenta RealTime 2 Jam App
+
+            **Requirements:** macOS 14+, Apple Silicon (M1/M2/M3/M4)
+
+            ### One-click install
+            ```bash
+            curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/main/install.sh | bash
+            ```
+
+            ### Manual install
+            1. Download `MRT2-Jam-macOS-arm64.zip` below
+            2. Unzip and move `MRT2 - Jam.app` to your `~/Applications` folder
+            3. Download the AI model (~2.7 GB):
+               ```bash
+               pip install magenta-rt[mlx]
+               mrt models init && mrt models download mrt2_base
+               ```
+            4. Open the app
+          files: MRT2-Jam-macOS-arm64.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ── Patch install.sh with the release URL ──────────────────────────────────
+  patch-installer:
+    name: Patch install.sh with release URL
+    needs: build-macos
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Patch GH_RELEASE_URL in install.sh
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          REPO="${GITHUB_REPOSITORY}"
+          URL="https://github.com/${REPO}/releases/download/${TAG}/MRT2-Jam-macOS-arm64.zip"
+          sed -i "s|GH_RELEASE_URL=\"\"|GH_RELEASE_URL=\"${URL}\"|" install.sh
+
+      - name: Commit patched installer
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add install.sh
+          git commit -m "ci: patch install.sh with release URL for ${GITHUB_REF_NAME}" || true
+          git push origin HEAD:main || true
