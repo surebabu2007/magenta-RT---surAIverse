@@ -199,6 +199,10 @@ struct MLXEngine::Impl {
 
   // --- MusicCoCa async token state ---
   mutable std::mutex musiccoca_mutex_;
+  // Serialises all TfLiteInterpreterInvoke calls: the TFLite C API is not
+  // thread-safe and crashes (double-free in batch_matmul temp buffers) when
+  // two threads invoke the same interpreter object concurrently.
+  mutable std::mutex tflite_invoke_mutex_;
   std::atomic<bool> is_musiccoca_fetching_{false};
   std::atomic<int> text_encoder_status_{
       0}; // 0=idle 1=fetching 2=success 3=error
@@ -1792,6 +1796,10 @@ bool MLXEngine::Impl::encode_single_prompt(const std::string &text,
   if (!tokenizer_ || !text_encoder_interpreter_)
     return false;
 
+  // Hold the TFLite mutex for the entire encode: covers text_encoder_interpreter_
+  // (Invoke at line below) and mapper_interpreter_ (via apply_mapper).
+  std::lock_guard<std::mutex> tflite_lock(tflite_invoke_mutex_);
+
   std::string lower_text = text;
   for (auto &c : lower_text)
     c = std::tolower(c);
@@ -1908,6 +1916,8 @@ int MLXEngine::Impl::encode_audio_prompt(const std::vector<float> &samples,
   if (samples.empty())
     return -5;
 
+  std::lock_guard<std::mutex> tflite_lock(tflite_invoke_mutex_);
+
   // 1. Run Preprocessor
   TfLiteTensor *prep_input =
       TfLiteInterpreterGetInputTensor(audio_preprocessor_interpreter_, 0);
@@ -1970,6 +1980,8 @@ bool MLXEngine::Impl::quantize_embedding(const float *embedding,
                                          std::vector<int> &out_tokens) {
   if (!quantizer_interpreter_)
     return false;
+
+  std::lock_guard<std::mutex> tflite_lock(tflite_invoke_mutex_);
 
   TfLiteTensor *q_input =
       TfLiteInterpreterGetInputTensor(quantizer_interpreter_, 0);
@@ -2174,7 +2186,12 @@ void MLXEngine::Impl::fetch_musiccoca_tokens(
           quantizer_status_ = 3;
           return;
         }
-        // Store in global cache
+        // Store in global cache (cap at 128 entries to prevent unbounded growth
+        // from rapid prompt editing; a full cache clear is fine because the
+        // mapper is deterministic — any evicted entry is simply re-encoded).
+        if (text_embedding_cache_.size() >= 128) {
+            text_embedding_cache_.clear();
+        }
         std::vector<float> emb_vec(
             local_embeddings[i], local_embeddings[i] + kMusicCoCaEmbeddingDim);
         text_embedding_cache_[lower_text] = emb_vec;

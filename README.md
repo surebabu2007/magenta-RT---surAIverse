@@ -34,6 +34,21 @@
 
 ---
 
+## Requirements
+
+| Requirement | Details |
+|---|---|
+| **Mac chip** | Apple Silicon — M1, M2, M3, or M4 (any variant) |
+| **macOS** | 14 Sonoma or later |
+| **Xcode** | Full Xcode from the Mac App Store (free, ~15 GB) — **required for Metal GPU shader compilation**. Command Line Tools alone are not enough. |
+| **Disk space** | ~20 GB free (Xcode ~15 GB + model weights ~2.7 GB + build ~2 GB) |
+| **RAM** | 8 GB minimum; 16 GB+ recommended for `mrt2_base` |
+| **Internet** | Needed once for setup; fully offline after that |
+
+> **Why Xcode?** The AI model runs its transformer on the Mac GPU via Apple Metal. Building the app compiles custom Metal GPU shaders, which requires the full Xcode toolchain — not just the Command Line Tools. The installer will guide you through this automatically.
+
+---
+
 ## Hardware requirements
 
 **Real-time streaming** requires **Apple Silicon** (M-series, macOS 14+).
@@ -51,7 +66,7 @@
 
 ## One-click install
 
-> Requires **macOS 14+** and **Apple Silicon**. Works on a completely fresh Mac.
+> Requires **macOS 14+**, **Apple Silicon**, and **Xcode** installed from the App Store.
 
 Paste this in Terminal and press Enter:
 
@@ -60,13 +75,14 @@ curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/surAIverse/main/insta
 ```
 
 The script will automatically:
-1. Install Homebrew, Node.js, Python 3.12, `uv` if missing
-2. Check for Xcode + Metal compiler (prompts you to install if needed)
-3. Clone this repo
-4. Set up the Python environment with `magenta-rt[mlx]`
-5. Download the AI model weights (~2.7 GB)
-6. Download or build the Jam app
-7. Launch the app 🎉
+1. Check your Mac (Apple Silicon + macOS 14+)
+2. Install Homebrew, Node.js, Python 3.12, `uv` if missing
+3. Check for Xcode + Metal compiler (prompts you to install if needed)
+4. Clone this repo
+5. Set up the Python environment with `magenta-rt[mlx]`
+6. Download the AI model weights (~2.7 GB)
+7. Download or build the Jam app
+8. Launch the app 🎉
 
 > **First run takes ~5–30 minutes** depending on whether a pre-built app is available and your internet speed.
 
@@ -94,8 +110,14 @@ Or build and launch separately:
 
 **Prerequisites:**
 - macOS 14+ · Apple Silicon
-- [Xcode](https://apps.apple.com/app/xcode/id497799835) (full install, not just CLI tools) — needed for Metal GPU shader compilation
+- [Xcode](https://apps.apple.com/app/xcode/id497799835) — full install from the Mac App Store (free). Needed for Metal GPU shader compilation. **Command Line Tools alone are not enough.**
 - Node.js, CMake, Python 3.12 (the `run_jam.sh` script installs these via Homebrew/uv if missing)
+
+### Installing Xcode
+
+1. Open the **Mac App Store** → search **Xcode** → click **Get** (it's free, ~15 GB)
+2. After installing, open Xcode once so it finishes setup
+3. Then run `./run_jam.sh` — the script handles everything else automatically
 
 ---
 
@@ -125,10 +147,13 @@ Compared to the upstream [magenta/magenta-realtime](https://github.com/magenta/m
 | Feature | upstream | surAIverse |
 |---|:---:|:---:|
 | `run_jam.sh` launch script | ❌ | ✅ |
-| Auto-fix corrupted Metal JIT files | ❌ | ✅ |
-| Animated **surAI**verse title | ❌ | ✅ |
+| Auto-fix corrupted Metal JIT files on launch | ❌ | ✅ |
+| Animated **surAI**verse title in UI | ❌ | ✅ |
 | One-click `install.sh` installer | ❌ | ✅ |
 | GitHub Actions release workflow | ❌ | ✅ |
+| Fix TFLite concurrent-invoke crash (SIGABRT) | ❌ | ✅ |
+| Periodic Metal GPU buffer cache clearing | ❌ | ✅ |
+| Text embedding cache size cap | ❌ | ✅ |
 
 ---
 
@@ -145,7 +170,7 @@ surAIverse/
 │       └── ui/src/
 │           ├── App.tsx     ← main React UI
 │           └── SurAIverseTitle.tsx ← animated title
-├── core/                   ← C++ inference engine (upstream)
+├── core/                   ← C++ inference engine (upstream + stability fixes)
 ├── magenta_rt/             ← Python library (upstream)
 └── .github/workflows/
     └── release.yml         ← auto-build + GitHub Release on tag
@@ -183,7 +208,7 @@ If this project helped you, consider subscribing — I share demos, tutorials, a
 ## Credits & licence
 
 - **Model & core engine:** [Magenta RealTime 2](https://github.com/magenta/magenta-realtime) by Google DeepMind — [Apache 2.0](LICENSE)
-- **surAIverse additions:** run scripts, Gradio UI, animated title, installer, CI workflow
+- **surAIverse additions:** run scripts, animated title, one-click installer, CI workflow, stability & crash fixes
 
 This project is a fork of [magenta/magenta-realtime](https://github.com/magenta/magenta-realtime). All original model weights, C++ inference code, and Python library remain the work of the Magenta team at Google DeepMind.
 

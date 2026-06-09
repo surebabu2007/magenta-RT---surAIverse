@@ -460,6 +460,17 @@ void RealtimeRunner::inference_loop() {
                 ring_L_.write(audio_buf_L_, kFrameSamples);
                 ring_R_.write(audio_buf_R_, kFrameSamples);
             }
+
+            // Periodically free the MLX Metal buffer pool. Cached (but unused)
+            // GPU buffers accumulate every frame and cause increasing allocation
+            // latency, which shows up as growing "FRAME: N%" values over time.
+            // clear_cache() only releases buffers not currently held by any
+            // live mx::array, so it is safe to call here after eval + write.
+            static int frame_counter = 0;
+            if (++frame_counter >= 200) {
+                frame_counter = 0;
+                mlx::core::clear_cache();
+            }
         } else {
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
