@@ -1,134 +1,218 @@
-# Magenta RealTime 2
+<div align="center">
 
-[![CLI Tests](https://github.com/magenta/magenta-realtime/actions/workflows/cli_tests.yml/badge.svg)](https://github.com/magenta/magenta-realtime/actions/workflows/cli_tests.yml)
+# surAIverse 🎵✨
+### AI Music Generation — powered by Magenta RealTime 2
 
-> [!NOTE]
-> **Go [here](https://magenta.withgoogle.com/mrt2) for pre-built Apps & Plugins.**
+[![YouTube](https://img.shields.io/badge/YouTube-surAIverse-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@suraiverse)
+[![GitHub](https://img.shields.io/badge/Upstream-magenta%2Fmagenta--realtime-181717?style=for-the-badge&logo=github)](https://github.com/magenta/magenta-realtime)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Apple_Silicon-black?style=for-the-badge&logo=apple)](https://github.com/magenta/magenta-realtime#hardware-requirements)
 
-Magenta RealTime 2 (MRT2) is a state-of-the-art open-weights model for real-time music generation. It contains several key components
-* An [open-weights model](https://huggingface.co/google/magenta-realtime-2)
-* A [Python library](README.md) `magenta-rt` for inference with JAX and MLX backends
-* A [C++ inference engine](core/README.md) `magentart::core` for efficient streaming audio generation on Apple Silicon MacBooks
-* A suite of [example applications](examples/README.md) built on the inference engine.
+<br/>
 
-Use this project to run inference, build a DAW plugin, or embed the model into new applications of your imagination.
-Future updates will support supervised fine-tuning.
+**Real-time AI music generation on your Mac — play a keyboard, type a prompt, hear music instantly.**
 
-📖 **Full documentation:** https://magenta.github.io/magenta-realtime/
-(or build it locally — see [`docs/README.md`](docs/README.md)).
+[🎬 Watch on YouTube](https://www.youtube.com/@suraiverse) · [⚡ One-click install](#one-click-install) · [🛠 Build from source](#build-from-source) · [🎹 How to use](#how-to-use)
 
-> [!NOTE]
-> **Looking for Magenta RealTime v1?** The original model and code have been moved to the [`v1_legacy`](https://github.com/magenta/magenta-realtime/tree/v1_legacy) branch.
+<br/>
 
-## Repo Highlights
+</div>
 
-- `magenta_rt/` — Python inference library (JAX / MLX backends).
-- `core/` — C++ inference library (`magentart::core`).
-- `examples/mrt2/auv3` — All-in-one AUv3 plugin for DAWs.
-- `examples/mrt2/standalone` — All-in-one standalone macOS app.
-- `examples/jam/` — App for exploring note control.
-- `examples/collider/` — App for exploring prompt space.
-- `notebooks/` - Notebook for trying Python API.
+---
+
+## What is surAIverse?
+
+**surAIverse** is a local, offline AI music studio built on top of Google's open-weights [Magenta RealTime 2](https://github.com/magenta/magenta-realtime) model. It runs entirely on your Mac — no cloud, no subscription, no latency.
+
+- 🎹 **Play a keyboard** and the AI generates music live around your notes
+- 💬 **Type a text prompt** — *"dreamy ambient pads"*, *"funky jazz piano"* — and it responds in real time
+- 🎛 **Jam mode & Solo mode** — accompany yourself or play lead over AI backing
+- 🎨 **Animated UI** — colour-reactive prompt display, animated **surAI**verse title
+- 📦 **One-click installer** — works on any Apple Silicon Mac (M1 through M4)
+
+> **Model credit:** This project runs [Magenta RealTime 2](https://github.com/magenta/magenta-realtime) by Google DeepMind, released under the Apache 2.0 licence. All model weights and the core inference engine are from the upstream project.
+
+---
 
 ## Hardware requirements
 
-**Real-time streaming** requires **Apple Silicon** (M-series). We offer two model sizes:
-
-- **`mrt2_small`** (230M parameters) — runs real-time on any Apple Silicon Mac, including Air models.
-- **`mrt2_base`** (2.4B parameters) — higher quality; requires a Pro Max chip for real-time streaming.
-
-The table below shows which devices support **real-time streaming** (generating audio faster than playback):
+**Real-time streaming** requires **Apple Silicon** (M-series, macOS 14+).
 
 | Device | `mrt2_small` (230M) | `mrt2_base` (2.4B) |
-|---|---|---|
-| M5 Max | ✅ | ✅ |
-| M3 Max | ✅ | ✅ |
-| M2 Max | ✅ | ✅ |
-| M4 Pro | ✅ | ✅ |
-| M2 Pro | ✅ | ❌ |
-| M1 Pro | ✅ | ❌ |
-| M4 Air | ✅ | ❌ |
-| M3 Air | ✅ | ❌ |
-| M1 Air | ✅ | ❌ |
+|---|:---:|:---:|
+| M4 Pro / M4 Max | ✅ | ✅ |
+| M3 Max / M2 Max | ✅ | ✅ |
+| M2 Pro / M1 Pro | ✅ | ❌ |
+| M4 Air / M3 Air / M1 Air | ✅ | ❌ |
 
-> **Note:** Both models can also run **offline (non-real-time) inference** on any Apple Silicon Mac or NVIDIA GPU via the Python library. See more details on [`docs/models.md`](docs/models.md).
+> `mrt2_base` requires a **Pro or Max chip** for real-time streaming. All models work offline (non-real-time) on any Apple Silicon Mac.
 
-## Quickstart on Apple Silicon
+---
+
+## One-click install
+
+> Requires **macOS 14+** and **Apple Silicon**. Works on a completely fresh Mac.
+
+Paste this in Terminal and press Enter:
 
 ```bash
-# Install uv if you haven't and create a venv
+curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/surAIverse/main/install.sh | bash
+```
+
+The script will automatically:
+1. Install Homebrew, Node.js, Python 3.12, `uv` if missing
+2. Check for Xcode + Metal compiler (prompts you to install if needed)
+3. Clone this repo
+4. Set up the Python environment with `magenta-rt[mlx]`
+5. Download the AI model weights (~2.7 GB)
+6. Download or build the Jam app
+7. Launch the app 🎉
+
+> **First run takes ~5–30 minutes** depending on whether a pre-built app is available and your internet speed.
+
+---
+
+## Build from source
+
+If you already have the repo cloned:
+
+```bash
+# Clone with submodules
+git clone --recurse-submodules https://github.com/YOUR_USERNAME/surAIverse.git
+cd surAIverse
+
+# Launch (builds automatically on first run)
+./run_jam.sh
+```
+
+Or build and launch separately:
+
+```bash
+./run_jam.sh build   # build only (~15–30 min first time)
+./run_jam.sh         # launch
+```
+
+**Prerequisites:**
+- macOS 14+ · Apple Silicon
+- [Xcode](https://apps.apple.com/app/xcode/id497799835) (full install, not just CLI tools) — needed for Metal GPU shader compilation
+- Node.js, CMake, Python 3.12 (the `run_jam.sh` script installs these via Homebrew/uv if missing)
+
+---
+
+## How to use
+
+### Jam app
+
+| Control | What it does |
+|---|---|
+| **Type in the prompt box** | Change the musical style in real time |
+| **← → arrows** | Cycle through preset prompts |
+| **Computer keyboard (A S D F …)** | Play notes like a piano |
+| **Jam / Solo toggle** | Accompany mode vs. lead mode |
+| **Chaos slider** | Temperature + top-k — more = more surprising |
+| **Volume slider** | Output level |
+| **Notes / Style sliders** | How strongly MIDI notes and text prompt influence generation |
+| **▶ / ⏸ button** | Start / pause generation |
+| **↺ button** | Reset model state (new musical idea) |
+| **⚙ button** | Advanced settings (buffer size, CFG, etc.) |
+
+### Gradio web UI (alternative)
+
+A browser-based UI runs locally on port 7860:
+
+```bash
+./run_gradio.sh
+# Then open http://localhost:7860
+```
+
+---
+
+## What's different in this fork
+
+Compared to the upstream [magenta/magenta-realtime](https://github.com/magenta/magenta-realtime):
+
+| Feature | upstream | surAIverse |
+|---|:---:|:---:|
+| `run_jam.sh` launch script | ❌ | ✅ |
+| Auto-fix corrupted Metal JIT files | ❌ | ✅ |
+| Gradio web UI (`run_gradio.sh`) | ❌ | ✅ |
+| Animated **surAI**verse title | ❌ | ✅ |
+| One-click `install.sh` installer | ❌ | ✅ |
+| GitHub Actions release workflow | ❌ | ✅ |
+
+---
+
+## Project structure
+
+```
+surAIverse/
+├── install.sh              ← one-click installer
+├── run_jam.sh              ← build & launch the Jam app
+├── run_gradio.sh           ← launch the Gradio web UI
+├── examples/
+│   ├── gradio_app.py       ← Gradio UI source
+│   └── jam/
+│       ├── JamApp.mm       ← native macOS app host
+│       ├── JamAppController.mm
+│       └── ui/src/
+│           ├── App.tsx     ← main React UI
+│           └── SurAIverseTitle.tsx ← animated title
+├── core/                   ← C++ inference engine (upstream)
+├── magenta_rt/             ← Python library (upstream)
+└── .github/workflows/
+    └── release.yml         ← auto-build + GitHub Release on tag
+```
+
+---
+
+## Python quickstart (CLI)
+
+```bash
+# Set up Python environment
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv venv --python 3.12
 source .venv/bin/activate
-
-# Install dependencies (Python dev)
 uv pip install "magenta-rt[mlx]"
 
-# Download resources: style model and codec model
-# (i.e., MusicCoCa and SpectroStream)
+# Download models
 mrt models init
-# Download the streaming model you want to use
-mrt models download
-# Generate 4 seconds of music (change to `mrt2_small` for small model)
-mrt mlx generate --prompt "disco funk" --duration 4.0 --model=mrt2_base
+mrt models download mrt2_base   # ~2.7 GB
+
+# Generate music
+mrt mlx generate --prompt "upbeat jazz piano" --duration 8.0 --model=mrt2_base
 ```
 
-### Python Development
+---
 
-For local development, clone the repo instead of installing from PyPI:
+## Subscribe & follow
 
-```bash
-git clone --recurse-submodules https://github.com/magenta/magenta-realtime.git
-cd magenta-realtime
-uv pip install -e ".[mlx]"
-```
+If this project helped you, consider subscribing — I share demos, tutorials, and AI music experiments:
 
-### C++ App Development
+**▶ [youtube.com/@suraiverse](https://www.youtube.com/@suraiverse)**
 
-To get started building C++ apps, perform the following setup:
+---
 
-```bash
-# Install dependencies
-uv pip install "cmake<3.28"
+## Credits & licence
 
-# Build hello_mrt2 (a basic command-line interface)
-cmake . -B build
-cmake --build build --target hello_mrt2 -j10
+- **Model & core engine:** [Magenta RealTime 2](https://github.com/magenta/magenta-realtime) by Google DeepMind — [Apache 2.0](LICENSE)
+- **surAIverse additions:** run scripts, Gradio UI, animated title, installer, CI workflow
 
-# Generate 4 seconds of music
-./build/examples/hello_mrt2/hello_mrt2 \
-    ~/Documents/Magenta/magenta-rt-v2/models/mrt2_base/mrt2_base.mlxfn \
-    ~/Documents/Magenta/magenta-rt-v2/resources \
-    100 \
-    --prompt "ambient pads with sub bass"
-```
+This project is a fork of [magenta/magenta-realtime](https://github.com/magenta/magenta-realtime). All original model weights, C++ inference code, and Python library remain the work of the Magenta team at Google DeepMind.
 
-See the full documentation:
+### Cite the original model
 
-- [Installation](docs/installation.md)
-- [Models & checkpoints](docs/models.md)
-- [Inference](docs/inference.md)
-- [Exporting models](docs/exporting.md)
-- [Latency benchmark](docs/benchmark.md)
-- [Testing](docs/testing.md)
+If you use this in research, please cite the upstream work:
 
-## Other resources
-
-- [Get Started](https://magenta.withgoogle.com/mrt2)
-- [Blog Post](https://magenta.withgoogle.com/magenta-realtime-2)
-- [Hugging Face](https://huggingface.co/google/magenta-realtime-2)
-
-## Citing this work
-
-Please cite our previous [technical report](https://arxiv.org/abs/2508.04651):
-
-**BibTeX:**
-
-```
+```bibtex
 @article{gdmlyria2025live,
     title={Live Music Models},
-    author={Caillon, Antoine and McWilliams, Brian and Tarakajian, Cassie and Simon, Ian and Manco, Ilaria and Engel, Jesse and Constant, Noah and Li, Pen and Denk, Timo I. and Lalama, Alberto and Agostinelli, Andrea and Huang, Anna and Manilow, Ethan and Brower, George and Erdogan, Hakan and Lei, Heidi and Rolnick, Itai and Grishchenko, Ivan and Orsini, Manu and Kastelic, Matej and Zuluaga, Mauricio and Verzetti, Mauro and Dooley, Michael and Skopek, Ondrej and Ferrer, Rafael and Borsos, Zal{\'a}n and van den Oord, {\"A}aron and Eck, Douglas and Collins, Eli and Baldridge, Jason and Hume, Tom and Donahue, Chris and Han, Kehang and Roberts, Adam},
+    author={Caillon, Antoine and McWilliams, Brian and Tarakajian, Cassie
+            and Simon, Ian and Manco, Ilaria and Engel, Jesse
+            and Constant, Noah and Li, Pen and Denk, Timo I.
+            and others},
     journal={arXiv:2508.04651},
     year={2025}
 }
 ```
+
+📄 [Full author list & paper](https://arxiv.org/abs/2508.04651)
