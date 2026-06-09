@@ -71,7 +71,7 @@
 Paste this in Terminal and press Enter:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/surAIverse/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/surebabu2007/surAIverse/main/install.sh | bash
 ```
 
 The script will automatically:
@@ -94,7 +94,7 @@ If you already have the repo cloned:
 
 ```bash
 # Clone with submodules
-git clone --recurse-submodules https://github.com/YOUR_USERNAME/surAIverse.git
+git clone --recurse-submodules https://github.com/surebabu2007/surAIverse.git
 cd surAIverse
 
 # Launch (builds automatically on first run)

@@ -3,7 +3,7 @@
 # surAIverse / Magenta RealTime 2 — one-click installer
 #
 # Usage (fresh Mac):
-#   curl -fsSL https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/surebabu2007/surAIverse/main/install.sh | bash
 #
 # Or locally:
 #   chmod +x install.sh && ./install.sh
@@ -22,7 +22,7 @@
 set -euo pipefail
 
 # ── Config ────────────────────────────────────────────────────────────────────
-REPO_URL="https://github.com/YOUR_USER/YOUR_REPO.git"   # ← change after fork
+REPO_URL="https://github.com/surebabu2007/surAIverse.git"   # ← change after fork
 REPO_DIR="$HOME/Documents/surAIverse"
 APP_NAME="MRT2 - Jam"
 APP_DEST="$HOME/Applications/${APP_NAME}.app"
