@@ -116,15 +116,6 @@ Or build and launch separately:
 | **↺ button** | Reset model state (new musical idea) |
 | **⚙ button** | Advanced settings (buffer size, CFG, etc.) |
 
-### Gradio web UI (alternative)
-
-A browser-based UI runs locally on port 7860:
-
-```bash
-./run_gradio.sh
-# Then open http://localhost:7860
-```
-
 ---
 
 ## What's different in this fork
@@ -135,7 +126,6 @@ Compared to the upstream [magenta/magenta-realtime](https://github.com/magenta/m
 |---|:---:|:---:|
 | `run_jam.sh` launch script | ❌ | ✅ |
 | Auto-fix corrupted Metal JIT files | ❌ | ✅ |
-| Gradio web UI (`run_gradio.sh`) | ❌ | ✅ |
 | Animated **surAI**verse title | ❌ | ✅ |
 | One-click `install.sh` installer | ❌ | ✅ |
 | GitHub Actions release workflow | ❌ | ✅ |
@@ -148,9 +138,7 @@ Compared to the upstream [magenta/magenta-realtime](https://github.com/magenta/m
 surAIverse/
 ├── install.sh              ← one-click installer
 ├── run_jam.sh              ← build & launch the Jam app
-├── run_gradio.sh           ← launch the Gradio web UI
 ├── examples/
-│   ├── gradio_app.py       ← Gradio UI source
 │   └── jam/
 │       ├── JamApp.mm       ← native macOS app host
 │       ├── JamAppController.mm
